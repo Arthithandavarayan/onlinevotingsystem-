@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Online Voting System</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f5f7fa;
+      padding-bottom: 80px; /* prevent footer overlap */
+    }
+
+    nav {
+      background-color: #2c3e50;
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: white;
+    }
+
+    nav h2 { margin: 0; }
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 20px;
+    }
+    nav ul li {
+      cursor: pointer;
+      padding: 6px 12px;
+      border-radius: 4px;
+    }
+    nav ul li:hover { background-color: #34495e; }
+
+    section {
+      display: none;
+      padding: 30px;
+    }
+    section.active { display: block; }
+
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    input[type="text"], input[type="email"], input[type="number"], select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      margin-bottom: 20px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    label { font-weight: bold; }
+    button {
+      padding: 12px 24px;
+      background-color: #3498db;
+      border: none;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover { background-color: #2980b9; }
+
+    .candidate-card {
+      padding: 20px;
+      margin-bottom: 10px;
+      background: #ecf6fd;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: 0.2s ease;
+    }
+    .candidate-card.selected {
+      border-color: #3498db;
+      background: #d6edff;
+    }
+
+    .result-box {
+      background: #dff9fb;
+      border-left: 4px solid #3498db;
+      padding: 20px;
+      border-radius: 8px;
+      font-size: 1.1em;
+      line-height: 1.6;
+    }
+
+    .vote-images {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    .vote-images img {
+      max-width: 180px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .thank-you-img {
+      display: block;
+      margin: 20px auto;
+      width: 100px;
+    }
+    .highlight {
+      font-weight: bold;
+      color: #2c3e50;
+    }
+
+    footer {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      background-color: #2c3e50;
+      color: white;
+      text-align: center;
+      padding: 10px 10px;
+      font-size: 0.95em;
+      border-top: 3px solid #3498db;
+      z-index: 1000;
+    }
+    .footer-content a { color: #85c1e9; text-decoration: none; }
+    .footer-content a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <h2>Online Voting</h2>
+    <ul>
+      <li onclick="showSection('home')">Home</li>
+      <li onclick="showSection('eligibility')">Eligibility Test</li>
+      <li onclick="showSection('details')">Personal Details</li>
+      <li onclick="showSection('vote')">Vote</li>
+      <li onclick="showSection('result')">Result</li>
+    </ul>
+  </nav>
+
+  <!-- Home -->
+  <section id="home" class="active">
+    <div class="container">
+      <h2>Welcome to the Online Voting System</h2>
+      <p>Participate in shaping your community. Follow the steps to check your eligibility, enter your details, and cast your vote.</p>
+      <div class="vote-images">
+        <img src="./images/home.jpg" alt="voting">
+      </div>
+    </div>
+  </section>
+
+  <!-- Eligibility -->
+  <section id="eligibility">
+    <div class="container">
+      <h2>Eligibility Test</h2>
+      <form id="eligibilityForm">
+        <label>Are you an Indian citizen?</label><br>
+        <select id="citizen" required>
+          <option value="">Select</option>
+          <option value="yes">Yes</option>
+          <option value="no">No</option>
+        </select>
+        <label>Enter your age:</label>
+        <input type="number" id="age" min="0" required>
+        <button type="submit">Check Eligibility</button>
+      </form>
+      <p id="eligibilityMsg"></p>
+    </div>
+  </section>
+
+  <!-- Personal Details -->
+  <section id="details">
+    <div class="container">
+      <h2>Enter Personal Details</h2>
+      <form id="detailsForm">
+        <label>Full Name:</label>
+        <input type="text" id="name" required>
+        <label>Email Address:</label>
+        <input type="email" id="email" required>
+        <label>Voter ID:</label>
+        <input type="text" id="voterId" required>
+        <button type="submit">Save Details</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Vote -->
+  <section id="vote">
+    <div class="container">
+      <h2>Select Your Candidate</h2>
+      <div class="candidate-card" data-candidate="Alice Johnson">Alice Johnson</div>
+      <div class="candidate-card" data-candidate="Bob Smith">Bob Smith</div>
+      <div class="candidate-card" data-candidate="Charlie Brown">Charlie Brown</div>
+      <button onclick="submitVote()">Submit Vote</button>
+    </div>
+  </section>
+
+  <!-- Result -->
+  <section id="result">
+    <div class="container">
+      <h2>Your Voting Receipt</h2>
+      <div id="resultBox" class="result-box">
+        <p><span class="highlight">Name:</span> <span id="resName">-</span></p>
+        <p><span class="highlight">Email:</span> <span id="resEmail">-</span></p>
+        <p><span class="highlight">Voter ID:</span> <span id="resVoterId">-</span></p>
+        <hr>
+        <p><span class="highlight">Voted for:</span> <span id="resCandidate">Not selected</span></p>
+      </div>
+      <img class="thank-you-img" src="https://cdn-icons-png.flaticon.com/512/747/747376.png" alt="Thank you">
+      <p style="text-align: center; color: #2c3e50;">Thank you for casting your vote!</p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <p>&copy; 2025 Online Voting System. All rights reserved.</p>
+      <p>Contact: <a href="mailto:xyz@onlinevoting.com">xyz@onlinevoting.com</a></p>
+    </div>
+  </footer>
+
+  <script>
+    function showSection(sectionId) {
+      document.querySelectorAll('section').forEach(sec => sec.classList.remove('active'));
+      document.getElementById(sectionId).classList.add('active');
+    }
+
+    // Eligibility
+    document.getElementById("eligibilityForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      const age = parseInt(document.getElementById("age").value);
+      const citizen = document.getElementById("citizen").value;
+      const msg = document.getElementById("eligibilityMsg");
+      if(citizen==="yes" && age>=18){
+        msg.innerText = "✅ You are eligible to vote.";
+        msg.style.color = "green";
+      } else {
+        msg.innerText = "❌ You are NOT eligible to vote.";
+        msg.style.color = "red";
+      }
+    });
+
+    let userDetails = JSON.parse(localStorage.getItem("userDetails")) || {};
+    let selected = localStorage.getItem("vote") || null;
+
+    // Load stored result
+    if(userDetails.name && selected){
+      document.getElementById("resName").textContent = userDetails.name;
+      document.getElementById("resEmail").textContent = userDetails.email;
+      document.getElementById("resVoterId").textContent = userDetails.voterId;
+      document.getElementById("resCandidate").textContent = selected;
+      showSection("result");
+    }
+
+    // Personal Details
+    document.getElementById("detailsForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      const name = document.getElementById("name").value;
+      const email = document.getElementById("email").value;
+      const voterId = document.getElementById("voterId").value;
+      if(name && email && voterId){
+        userDetails = {name, email, voterId};
+        localStorage.setItem("userDetails", JSON.stringify(userDetails));
+        alert("Details saved successfully!");
+        showSection("vote");
+      }
+    });
+
+    // Candidate selection
+    const cards = document.querySelectorAll('.candidate-card');
+    cards.forEach(card => {
+      card.addEventListener('click', ()=>{
+        cards.forEach(c=>c.classList.remove('selected'));
+        card.classList.add('selected');
+        selected = card.getAttribute("data-candidate");
+      });
+    });
+
+    function submitVote(){
+      if(!selected){ alert("Please select a candidate."); return; }
+      localStorage.setItem("vote", selected);
+      document.getElementById("resName").textContent = userDetails.name;
+      document.getElementById("resEmail").textContent = userDetails.email;
+      document.getElementById("resVoterId").textContent = userDetails.voterId;
+      document.getElementById("resCandidate").textContent = selected;
+      showSection("result");
+    }
+  </script>
+</body>
+</html>
